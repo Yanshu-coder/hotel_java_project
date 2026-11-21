@@ -1,0 +1,825 @@
+{
+    "openapi":  "3.1.0",
+    "tags":  [
+                 {
+                     "name":  "Booking",
+                     "description":  "Operations related to taxi bookings"
+                 },
+                 {
+                     "name":  "Customer",
+                     "description":  "Operations related to customer management"
+                 },
+                 {
+                     "name":  "Guest Booking",
+                     "description":  "Atomic operations for guest customer registration and booking"
+                 },
+                 {
+                     "name":  "Taxi",
+                     "description":  "Operations related to taxi management"
+                 },
+                 {
+                     "name":  "Travel Agent",
+                     "description":  "Distributed coordinator operations for travel agent packages across services"
+                 }
+             ],
+    "components":  {
+                       "schemas":  {
+                                       "Booking":  {
+                                                       "type":  "object",
+                                                       "properties":  {
+                                                                          "id":  {
+                                                                                     "type":  "integer",
+                                                                                     "format":  "int64"
+                                                                                 },
+                                                                          "customer":  {
+                                                                                           "$ref":  "#/components/schemas/Customer"
+                                                                                       },
+                                                                          "taxi":  {
+                                                                                       "$ref":  "#/components/schemas/Taxi"
+                                                                                   },
+                                                                          "bookingDate":  {
+                                                                                              "$ref":  "#/components/schemas/LocalDate"
+                                                                                          }
+                                                                      },
+                                                       "required":  [
+                                                                        "taxi",
+                                                                        "bookingDate"
+                                                                    ]
+                                                   },
+                                       "BookingError":  {
+                                                            "type":  "object",
+                                                            "properties":  {
+                                                                               "message":  {
+                                                                                               "type":  "string"
+                                                                                           },
+                                                                               "bookingId":  {
+                                                                                                 "type":  "integer",
+                                                                                                 "format":  "int64"
+                                                                                             }
+                                                                           }
+                                                        },
+                                       "Customer":  {
+                                                        "type":  "object",
+                                                        "properties":  {
+                                                                           "id":  {
+                                                                                      "type":  "integer",
+                                                                                      "format":  "int64"
+                                                                                  },
+                                                                           "name":  {
+                                                                                        "type":  "string",
+                                                                                        "pattern":  "^[A-Za-z\u0027 -]+$",
+                                                                                        "minLength":  1,
+                                                                                        "maxLength":  50
+                                                                                    },
+                                                                           "email":  {
+                                                                                         "type":  "string"
+                                                                                     },
+                                                                           "phone":  {
+                                                                                         "type":  "string",
+                                                                                         "pattern":  "^0[0-9]{10}$"
+                                                                                     }
+                                                                       },
+                                                        "required":  [
+                                                                         "name",
+                                                                         "email",
+                                                                         "phone"
+                                                                     ]
+                                                    },
+                                       "GuestBooking":  {
+                                                            "type":  "object",
+                                                            "required":  [
+                                                                             "customer",
+                                                                             "booking"
+                                                                         ],
+                                                            "properties":  {
+                                                                               "customer":  {
+                                                                                                "$ref":  "#/components/schemas/Customer"
+                                                                                            },
+                                                                               "booking":  {
+                                                                                               "$ref":  "#/components/schemas/Booking"
+                                                                                           }
+                                                                           }
+                                                        },
+                                       "LocalDate":  {
+                                                         "type":  "string",
+                                                         "format":  "date",
+                                                         "examples":  [
+                                                                          "2022-03-10"
+                                                                      ]
+                                                     },
+                                       "Taxi":  {
+                                                    "type":  "object",
+                                                    "properties":  {
+                                                                       "id":  {
+                                                                                  "type":  "integer",
+                                                                                  "format":  "int64"
+                                                                              },
+                                                                       "registration":  {
+                                                                                            "type":  "string",
+                                                                                            "pattern":  "^[A-Za-z0-9]{7}$"
+                                                                                        },
+                                                                       "seats":  {
+                                                                                     "type":  "integer",
+                                                                                     "format":  "int32",
+                                                                                     "maximum":  20,
+                                                                                     "minimum":  2
+                                                                                 },
+                                                                       "driverName":  {
+                                                                                          "type":  "string"
+                                                                                      }
+                                                                   },
+                                                    "required":  [
+                                                                     "registration",
+                                                                     "seats"
+                                                                 ]
+                                                },
+                                       "TravelAgentBooking":  {
+                                                                  "type":  "object",
+                                                                  "properties":  {
+                                                                                     "id":  {
+                                                                                                "type":  "integer",
+                                                                                                "format":  "int64"
+                                                                                            },
+                                                                                     "customer":  {
+                                                                                                      "$ref":  "#/components/schemas/Customer"
+                                                                                                  },
+                                                                                     "taxiBooking":  {
+                                                                                                         "$ref":  "#/components/schemas/Booking"
+                                                                                                     },
+                                                                                     "hotelBookingId":  {
+                                                                                                            "type":  "integer",
+                                                                                                            "format":  "int64"
+                                                                                                        },
+                                                                                     "flightBookingId":  {
+                                                                                                             "type":  "integer",
+                                                                                                             "format":  "int64"
+                                                                                                         },
+                                                                                     "cancellationPending":  {
+                                                                                                                 "type":  "boolean"
+                                                                                                             },
+                                                                                     "bookingDate":  {
+                                                                                                         "$ref":  "#/components/schemas/LocalDate"
+                                                                                                     }
+                                                                                 },
+                                                                  "required":  [
+                                                                                   "customer",
+                                                                                   "taxiBooking",
+                                                                                   "bookingDate"
+                                                                               ]
+                                                              },
+                                       "TravelAgentBookingRequest":  {
+                                                                         "type":  "object",
+                                                                         "required":  [
+                                                                                          "customerId",
+                                                                                          "taxiId",
+                                                                                          "hotelId",
+                                                                                          "flightId",
+                                                                                          "bookingDate"
+                                                                                      ],
+                                                                         "properties":  {
+                                                                                            "customerId":  {
+                                                                                                               "type":  "integer",
+                                                                                                               "format":  "int64"
+                                                                                                           },
+                                                                                            "taxiId":  {
+                                                                                                           "type":  "integer",
+                                                                                                           "format":  "int64"
+                                                                                                       },
+                                                                                            "hotelId":  {
+                                                                                                            "type":  "integer",
+                                                                                                            "format":  "int64"
+                                                                                                        },
+                                                                                            "flightId":  {
+                                                                                                             "type":  "integer",
+                                                                                                             "format":  "int64"
+                                                                                                         },
+                                                                                            "bookingDate":  {
+                                                                                                                "$ref":  "#/components/schemas/LocalDate"
+                                                                                                            }
+                                                                                        }
+                                                                     }
+                                   }
+                   },
+    "paths":  {
+                  "/bookings":  {
+                                    "get":  {
+                                                "summary":  "Get all bookings",
+                                                "description":  "Retrieves a list of all taxi bookings.",
+                                                "tags":  [
+                                                             "Booking"
+                                                         ],
+                                                "responses":  {
+                                                                  "200":  {
+                                                                              "description":  "List of bookings retrieved successfully",
+                                                                              "content":  {
+                                                                                              "application/json":  {
+                                                                                                                       "schema":  {
+                                                                                                                                      "type":  "array",
+                                                                                                                                      "items":  {
+                                                                                                                                                    "$ref":  "#/components/schemas/Booking"
+                                                                                                                                                }
+                                                                                                                                  }
+                                                                                                                   }
+                                                                                          }
+                                                                          }
+                                                              }
+                                            },
+                                    "post":  {
+                                                 "summary":  "Create booking",
+                                                 "description":  "Creates a new booking for an existing customer and taxi on a specific date.",
+                                                 "tags":  [
+                                                              "Booking"
+                                                          ],
+                                                 "requestBody":  {
+                                                                     "content":  {
+                                                                                     "application/json":  {
+                                                                                                              "schema":  {
+                                                                                                                             "$ref":  "#/components/schemas/Booking"
+                                                                                                                         }
+                                                                                                          }
+                                                                                 },
+                                                                     "required":  true
+                                                                 },
+                                                 "responses":  {
+                                                                   "201":  {
+                                                                               "description":  "Booking created successfully",
+                                                                               "content":  {
+                                                                                               "application/json":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/Booking"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                           }
+                                                                           },
+                                                                   "400":  {
+                                                                               "description":  "Invalid booking details, missing reference IDs, or a client-supplied booking ID"
+                                                                           },
+                                                                   "404":  {
+                                                                               "description":  "Customer or taxi not found"
+                                                                           },
+                                                                   "409":  {
+                                                                               "description":  "Conflict - taxi is already booked on this date"
+                                                                           }
+                                                               }
+                                             }
+                                },
+                  "/bookings/{id}":  {
+                                         "get":  {
+                                                     "summary":  "Get booking by ID",
+                                                     "description":  "Retrieves details of a specific booking by ID.",
+                                                     "tags":  [
+                                                                  "Booking"
+                                                              ],
+                                                     "parameters":  [
+                                                                        {
+                                                                            "description":  "Booking ID",
+                                                                            "required":  true,
+                                                                            "name":  "id",
+                                                                            "in":  "path",
+                                                                            "schema":  {
+                                                                                           "type":  "integer",
+                                                                                           "format":  "int64"
+                                                                                       }
+                                                                        }
+                                                                    ],
+                                                     "responses":  {
+                                                                       "200":  {
+                                                                                   "description":  "Booking found",
+                                                                                   "content":  {
+                                                                                                   "application/json":  {
+                                                                                                                            "schema":  {
+                                                                                                                                           "$ref":  "#/components/schemas/Booking"
+                                                                                                                                       }
+                                                                                                                        }
+                                                                                               }
+                                                                               },
+                                                                       "404":  {
+                                                                                   "description":  "Booking not found"
+                                                                               }
+                                                                   }
+                                                 },
+                                         "delete":  {
+                                                        "summary":  "Cancel booking",
+                                                        "description":  "Cancels a taxi booking by ID.",
+                                                        "tags":  [
+                                                                     "Booking"
+                                                                 ],
+                                                        "parameters":  [
+                                                                           {
+                                                                               "description":  "Booking ID to cancel",
+                                                                               "required":  true,
+                                                                               "name":  "id",
+                                                                               "in":  "path",
+                                                                               "schema":  {
+                                                                                              "type":  "integer",
+                                                                                              "format":  "int64"
+                                                                                          }
+                                                                           }
+                                                                       ],
+                                                        "responses":  {
+                                                                          "204":  {
+                                                                                      "description":  "Booking cancelled successfully"
+                                                                                  },
+                                                                          "404":  {
+                                                                                      "description":  "Booking not found"
+                                                                                  },
+                                                                          "409":  {
+                                                                                      "description":  "Booking belongs to a travel package. Cancel that package first."
+                                                                                  }
+                                                                      }
+                                                    }
+                                     },
+                  "/customers":  {
+                                     "get":  {
+                                                 "summary":  "Get all customers",
+                                                 "description":  "Retrieves a list of all registered customers.",
+                                                 "tags":  [
+                                                              "Customer"
+                                                          ],
+                                                 "responses":  {
+                                                                   "200":  {
+                                                                               "description":  "List of customers retrieved successfully",
+                                                                               "content":  {
+                                                                                               "application/json":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "type":  "array",
+                                                                                                                                       "items":  {
+                                                                                                                                                     "$ref":  "#/components/schemas/Customer"
+                                                                                                                                                 }
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                           }
+                                                                           }
+                                                               }
+                                             },
+                                     "post":  {
+                                                  "summary":  "Create customer",
+                                                  "description":  "Registers a new customer. Email must be unique.",
+                                                  "tags":  [
+                                                               "Customer"
+                                                           ],
+                                                  "requestBody":  {
+                                                                      "content":  {
+                                                                                      "application/json":  {
+                                                                                                               "schema":  {
+                                                                                                                              "$ref":  "#/components/schemas/Customer"
+                                                                                                                          }
+                                                                                                           }
+                                                                                  },
+                                                                      "required":  true
+                                                                  },
+                                                  "responses":  {
+                                                                    "201":  {
+                                                                                "description":  "Customer created successfully",
+                                                                                "content":  {
+                                                                                                "application/json":  {
+                                                                                                                         "schema":  {
+                                                                                                                                        "$ref":  "#/components/schemas/Customer"
+                                                                                                                                    }
+                                                                                                                     }
+                                                                                            }
+                                                                            },
+                                                                    "400":  {
+                                                                                "description":  "Invalid customer details or a client-supplied ID"
+                                                                            },
+                                                                    "409":  {
+                                                                                "description":  "Conflict - customer with this email already exists"
+                                                                            }
+                                                                }
+                                              }
+                                 },
+                  "/customers/{id}":  {
+                                          "get":  {
+                                                      "summary":  "Get customer by ID",
+                                                      "description":  "Retrieves details of a specific customer by their ID.",
+                                                      "tags":  [
+                                                                   "Customer"
+                                                               ],
+                                                      "parameters":  [
+                                                                         {
+                                                                             "description":  "Customer ID",
+                                                                             "required":  true,
+                                                                             "name":  "id",
+                                                                             "in":  "path",
+                                                                             "schema":  {
+                                                                                            "type":  "integer",
+                                                                                            "format":  "int64"
+                                                                                        }
+                                                                         }
+                                                                     ],
+                                                      "responses":  {
+                                                                        "200":  {
+                                                                                    "description":  "Customer found",
+                                                                                    "content":  {
+                                                                                                    "application/json":  {
+                                                                                                                             "schema":  {
+                                                                                                                                            "$ref":  "#/components/schemas/Customer"
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                }
+                                                                                },
+                                                                        "404":  {
+                                                                                    "description":  "Customer not found"
+                                                                                }
+                                                                    }
+                                                  },
+                                          "delete":  {
+                                                         "summary":  "Delete customer",
+                                                         "description":  "Deletes a customer and cascades to delete all associated bookings.",
+                                                         "tags":  [
+                                                                      "Customer"
+                                                                  ],
+                                                         "parameters":  [
+                                                                            {
+                                                                                "description":  "Customer ID to delete",
+                                                                                "required":  true,
+                                                                                "name":  "id",
+                                                                                "in":  "path",
+                                                                                "schema":  {
+                                                                                               "type":  "integer",
+                                                                                               "format":  "int64"
+                                                                                           }
+                                                                            }
+                                                                        ],
+                                                         "responses":  {
+                                                                           "204":  {
+                                                                                       "description":  "Customer deleted successfully"
+                                                                                   },
+                                                                           "404":  {
+                                                                                       "description":  "Customer not found"
+                                                                                   },
+                                                                           "409":  {
+                                                                                       "description":  "Customer has a travel package that must be cancelled first"
+                                                                                   }
+                                                                       }
+                                                     }
+                                      },
+                  "/customers/{id}/bookings":  {
+                                                   "get":  {
+                                                               "summary":  "Get bookings for customer",
+                                                               "description":  "Retrieves all taxi bookings made by a specific customer.",
+                                                               "tags":  [
+                                                                            "Customer"
+                                                                        ],
+                                                               "parameters":  [
+                                                                                  {
+                                                                                      "description":  "Customer ID",
+                                                                                      "required":  true,
+                                                                                      "name":  "id",
+                                                                                      "in":  "path",
+                                                                                      "schema":  {
+                                                                                                     "type":  "integer",
+                                                                                                     "format":  "int64"
+                                                                                                 }
+                                                                                  }
+                                                                              ],
+                                                               "responses":  {
+                                                                                 "200":  {
+                                                                                             "description":  "Bookings retrieved successfully",
+                                                                                             "content":  {
+                                                                                                             "application/json":  {
+                                                                                                                                      "schema":  {
+                                                                                                                                                     "type":  "array",
+                                                                                                                                                     "items":  {
+                                                                                                                                                                   "$ref":  "#/components/schemas/Booking"
+                                                                                                                                                               }
+                                                                                                                                                 }
+                                                                                                                                  }
+                                                                                                         }
+                                                                                         },
+                                                                                 "404":  {
+                                                                                             "description":  "Customer not found"
+                                                                                         }
+                                                                             }
+                                                           }
+                                               },
+                  "/guestbooking":  {
+                                        "post":  {
+                                                     "summary":  "Create guest booking",
+                                                     "description":  "Atomically registers a guest customer and creates a taxi booking within a user-controlled JTA transaction.",
+                                                     "tags":  [
+                                                                  "Guest Booking"
+                                                              ],
+                                                     "requestBody":  {
+                                                                         "content":  {
+                                                                                         "application/json":  {
+                                                                                                                  "schema":  {
+                                                                                                                                 "$ref":  "#/components/schemas/GuestBooking"
+                                                                                                                             }
+                                                                                                              }
+                                                                                     },
+                                                                         "required":  true
+                                                                     },
+                                                     "responses":  {
+                                                                       "201":  {
+                                                                                   "description":  "Guest booking created successfully",
+                                                                                   "content":  {
+                                                                                                   "application/json":  {
+                                                                                                                            "schema":  {
+                                                                                                                                           "$ref":  "#/components/schemas/Booking"
+                                                                                                                                       }
+                                                                                                                        }
+                                                                                               }
+                                                                               },
+                                                                       "400":  {
+                                                                                   "description":  "Invalid input, invalid taxi ID, or an ID supplied for a new record"
+                                                                               },
+                                                                       "404":  {
+                                                                                   "description":  "Taxi not found"
+                                                                               },
+                                                                       "409":  {
+                                                                                   "description":  "Conflict - customer email exists or taxi already booked on date"
+                                                                               },
+                                                                       "500":  {
+                                                                                   "description":  "Internal error - transaction rolled back"
+                                                                               }
+                                                                   }
+                                                 }
+                                    },
+                  "/taxis":  {
+                                 "get":  {
+                                             "summary":  "Get all taxis",
+                                             "description":  "Retrieves a list of all registered taxis.",
+                                             "tags":  [
+                                                          "Taxi"
+                                                      ],
+                                             "responses":  {
+                                                               "200":  {
+                                                                           "description":  "List of taxis retrieved successfully",
+                                                                           "content":  {
+                                                                                           "application/json":  {
+                                                                                                                    "schema":  {
+                                                                                                                                   "type":  "array",
+                                                                                                                                   "items":  {
+                                                                                                                                                 "$ref":  "#/components/schemas/Taxi"
+                                                                                                                                             }
+                                                                                                                               }
+                                                                                                                }
+                                                                                       }
+                                                                       }
+                                                           }
+                                         },
+                                 "post":  {
+                                              "summary":  "Create taxi",
+                                              "description":  "Registers a new taxi. Registration must be unique and seats must be between 2 and 20.",
+                                              "tags":  [
+                                                           "Taxi"
+                                                       ],
+                                              "requestBody":  {
+                                                                  "content":  {
+                                                                                  "application/json":  {
+                                                                                                           "schema":  {
+                                                                                                                          "$ref":  "#/components/schemas/Taxi"
+                                                                                                                      }
+                                                                                                       }
+                                                                              },
+                                                                  "required":  true
+                                                              },
+                                              "responses":  {
+                                                                "201":  {
+                                                                            "description":  "Taxi created successfully",
+                                                                            "content":  {
+                                                                                            "application/json":  {
+                                                                                                                     "schema":  {
+                                                                                                                                    "$ref":  "#/components/schemas/Taxi"
+                                                                                                                                }
+                                                                                                                 }
+                                                                                        }
+                                                                        },
+                                                                "400":  {
+                                                                            "description":  "Invalid taxi details or a client-supplied ID"
+                                                                        },
+                                                                "409":  {
+                                                                            "description":  "Conflict - taxi with this registration already exists"
+                                                                        }
+                                                            }
+                                          }
+                             },
+                  "/taxis/{id}":  {
+                                      "get":  {
+                                                  "summary":  "Get taxi by ID",
+                                                  "description":  "Retrieves details of a specific taxi by its ID.",
+                                                  "tags":  [
+                                                               "Taxi"
+                                                           ],
+                                                  "parameters":  [
+                                                                     {
+                                                                         "description":  "Taxi ID",
+                                                                         "required":  true,
+                                                                         "name":  "id",
+                                                                         "in":  "path",
+                                                                         "schema":  {
+                                                                                        "type":  "integer",
+                                                                                        "format":  "int64"
+                                                                                    }
+                                                                     }
+                                                                 ],
+                                                  "responses":  {
+                                                                    "200":  {
+                                                                                "description":  "Taxi found",
+                                                                                "content":  {
+                                                                                                "application/json":  {
+                                                                                                                         "schema":  {
+                                                                                                                                        "$ref":  "#/components/schemas/Taxi"
+                                                                                                                                    }
+                                                                                                                     }
+                                                                                            }
+                                                                            },
+                                                                    "404":  {
+                                                                                "description":  "Taxi not found"
+                                                                            }
+                                                                }
+                                              },
+                                      "delete":  {
+                                                     "summary":  "Delete taxi",
+                                                     "description":  "Deletes a taxi and cascades to delete all associated bookings.",
+                                                     "tags":  [
+                                                                  "Taxi"
+                                                              ],
+                                                     "parameters":  [
+                                                                        {
+                                                                            "description":  "Taxi ID to delete",
+                                                                            "required":  true,
+                                                                            "name":  "id",
+                                                                            "in":  "path",
+                                                                            "schema":  {
+                                                                                           "type":  "integer",
+                                                                                           "format":  "int64"
+                                                                                       }
+                                                                        }
+                                                                    ],
+                                                     "responses":  {
+                                                                       "204":  {
+                                                                                   "description":  "Taxi deleted successfully"
+                                                                               },
+                                                                       "404":  {
+                                                                                   "description":  "Taxi not found"
+                                                                               },
+                                                                       "409":  {
+                                                                                   "description":  "Taxi has a travel package that must be cancelled first"
+                                                                               }
+                                                                   }
+                                                 }
+                                  },
+                  "/travelagent/bookings":  {
+                                                "get":  {
+                                                            "summary":  "Get all travel agent bookings",
+                                                            "description":  "Retrieves packages, including any awaiting cancellation, optionally filtered by customer ID.",
+                                                            "tags":  [
+                                                                         "Travel Agent"
+                                                                     ],
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "description":  "Optional customer ID to filter bookings by",
+                                                                                   "name":  "customerId",
+                                                                                   "in":  "query",
+                                                                                   "schema":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "format":  "int64"
+                                                                                              }
+                                                                               }
+                                                                           ],
+                                                            "responses":  {
+                                                                              "200":  {
+                                                                                          "description":  "Bookings retrieved successfully",
+                                                                                          "content":  {
+                                                                                                          "application/json":  {
+                                                                                                                                   "schema":  {
+                                                                                                                                                  "type":  "array",
+                                                                                                                                                  "items":  {
+                                                                                                                                                                "$ref":  "#/components/schemas/TravelAgentBooking"
+                                                                                                                                                            }
+                                                                                                                                              }
+                                                                                                                               }
+                                                                                                      }
+                                                                                      }
+                                                                          }
+                                                        },
+                                                "post":  {
+                                                             "summary":  "Create travel agent booking",
+                                                             "description":  "Coordinates booking a taxi locally, a hotel remotely, and a flight remotely. Performs compensating rollback cancellations if any step fails.",
+                                                             "tags":  [
+                                                                          "Travel Agent"
+                                                                      ],
+                                                             "requestBody":  {
+                                                                                 "content":  {
+                                                                                                 "application/json":  {
+                                                                                                                          "schema":  {
+                                                                                                                                         "$ref":  "#/components/schemas/TravelAgentBookingRequest"
+                                                                                                                                     }
+                                                                                                                      }
+                                                                                             },
+                                                                                 "required":  true
+                                                                             },
+                                                             "responses":  {
+                                                                               "201":  {
+                                                                                           "description":  "Travel agent package booking created successfully",
+                                                                                           "content":  {
+                                                                                                           "application/json":  {
+                                                                                                                                    "schema":  {
+                                                                                                                                                   "$ref":  "#/components/schemas/TravelAgentBooking"
+                                                                                                                                               }
+                                                                                                                                }
+                                                                                                       }
+                                                                                       },
+                                                                               "400":  {
+                                                                                           "description":  "Validation failed"
+                                                                                       },
+                                                                               "404":  {
+                                                                                           "description":  "Customer or taxi not found"
+                                                                                       },
+                                                                               "409":  {
+                                                                                           "description":  "Conflict - taxi already booked on this date"
+                                                                                       },
+                                                                               "502":  {
+                                                                                           "description":  "Partner booking failed. When cleanup is pending, retry DELETE at the returned Location.",
+                                                                                           "content":  {
+                                                                                                           "application/json":  {
+                                                                                                                                    "schema":  {
+                                                                                                                                                   "$ref":  "#/components/schemas/BookingError"
+                                                                                                                                               }
+                                                                                                                                }
+                                                                                                       }
+                                                                                       }
+                                                                           }
+                                                         }
+                                            },
+                  "/travelagent/bookings/{id}":  {
+                                                     "get":  {
+                                                                 "summary":  "Get travel agent booking by ID",
+                                                                 "description":  "Retrieves details of a specific travel agent package booking.",
+                                                                 "tags":  [
+                                                                              "Travel Agent"
+                                                                          ],
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "description":  "Travel agent booking ID",
+                                                                                        "required":  true,
+                                                                                        "name":  "id",
+                                                                                        "in":  "path",
+                                                                                        "schema":  {
+                                                                                                       "type":  "integer",
+                                                                                                       "format":  "int64"
+                                                                                                   }
+                                                                                    }
+                                                                                ],
+                                                                 "responses":  {
+                                                                                   "200":  {
+                                                                                               "description":  "Booking found",
+                                                                                               "content":  {
+                                                                                                               "application/json":  {
+                                                                                                                                        "schema":  {
+                                                                                                                                                       "$ref":  "#/components/schemas/TravelAgentBooking"
+                                                                                                                                                   }
+                                                                                                                                    }
+                                                                                                           }
+                                                                                           },
+                                                                                   "404":  {
+                                                                                               "description":  "Booking not found"
+                                                                                           }
+                                                                               }
+                                                             },
+                                                     "delete":  {
+                                                                    "summary":  "Cancel travel agent booking",
+                                                                    "description":  "Cancels travel agent booking, deletes the local taxi booking, and invokes remote cancellation on hotel and flight services.",
+                                                                    "tags":  [
+                                                                                 "Travel Agent"
+                                                                             ],
+                                                                    "parameters":  [
+                                                                                       {
+                                                                                           "description":  "Travel agent booking ID to cancel",
+                                                                                           "required":  true,
+                                                                                           "name":  "id",
+                                                                                           "in":  "path",
+                                                                                           "schema":  {
+                                                                                                          "type":  "integer",
+                                                                                                          "format":  "int64"
+                                                                                                      }
+                                                                                       }
+                                                                                   ],
+                                                                    "responses":  {
+                                                                                      "204":  {
+                                                                                                  "description":  "Travel agent booking cancelled successfully"
+                                                                                              },
+                                                                                      "404":  {
+                                                                                                  "description":  "Booking not found"
+                                                                                              },
+                                                                                      "502":  {
+                                                                                                  "description":  "Partner cancellation could not be confirmed. Retry DELETE at the returned Location.",
+                                                                                                  "content":  {
+                                                                                                                  "application/json":  {
+                                                                                                                                           "schema":  {
+                                                                                                                                                          "$ref":  "#/components/schemas/BookingError"
+                                                                                                                                                      }
+                                                                                                                                       }
+                                                                                                              }
+                                                                                              }
+                                                                                  }
+                                                                }
+                                                 }
+              },
+    "info":  {
+                 "title":  "taxi-service API",
+                 "version":  "1.0.0-SNAPSHOT"
+             }
+}

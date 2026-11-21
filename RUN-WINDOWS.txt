@@ -1,0 +1,21 @@
+CSC8104 HOTEL JAVA PROJECT — WINDOWS 11
+
+1. Install JDK 17, Git and Maven.
+2. Extract this ZIP.
+3. Open PowerShell in the folder containing pom.xml.
+4. Run: java -version
+5. Run: mvn -version
+6. Start Quarkus: mvn compile quarkus:dev -D"net.bytebuddy.experimental"
+7. Open: http://localhost:8080/q/swagger-ui
+8. Run tests in a second PowerShell window: mvn test
+9. Stop Quarkus with Ctrl+C.
+
+IMPORTANT: The final assessed project must be merged into the university's official Contacts-Swagger Quickstart v1.0.4 private repository. Preserve the official .mvn directory, mvnw, mvnw.cmd, Application.java, contact example, starter config and deployment files. This draft includes .s2i/environment and the tutorial Application.java, but not the complete original starter archive.
+
+Part 3 configuration:
+$env:TAXI_API_URL="https://YOUR-TAXI-SERVICE-ROUTE"
+$env:FLIGHT_API_URL="https://YOUR-FLIGHT-SERVICE-ROUTE"
+$env:TAXI_CUSTOMER_ID="1"
+$env:FLIGHT_CUSTOMER_ID="1"
+
+The values 1 are placeholders only. Create one permanent TravelAgent customer in each peer service and use the actual returned IDs. Confirm API paths, JSON schemas and response IDs in both peers' Swagger UI pages.

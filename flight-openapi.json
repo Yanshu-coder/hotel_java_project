@@ -1,0 +1,871 @@
+{
+    "openapi":  "3.0.3",
+    "info":  {
+                 "title":  "csc8104 API",
+                 "version":  "1.0.0-SNAPSHOT"
+             },
+    "paths":  {
+                  "/bookings":  {
+                                    "get":  {
+                                                "tags":  [
+                                                             "Booking Resource"
+                                                         ],
+                                                "summary":  "List bookings",
+                                                "description":  "Returns all bookings, including their customer and flight.",
+                                                "responses":  {
+                                                                  "200":  {
+                                                                              "description":  "Booking list returned",
+                                                                              "content":  {
+                                                                                              "application/json":  {
+                                                                                                                       "schema":  {
+                                                                                                                                      "type":  "array",
+                                                                                                                                      "items":  {
+                                                                                                                                                    "$ref":  "#/components/schemas/Booking"
+                                                                                                                                                }
+                                                                                                                                  }
+                                                                                                                   }
+                                                                                          }
+                                                                          }
+                                                              }
+                                            },
+                                    "post":  {
+                                                 "tags":  [
+                                                              "Booking Resource"
+                                                          ],
+                                                 "summary":  "Creat a booking",
+                                                 "description":  "Creates a booking for existing customer and flight IDs.",
+                                                 "requestBody":  {
+                                                                     "content":  {
+                                                                                     "application/json":  {
+                                                                                                              "schema":  {
+                                                                                                                             "$ref":  "#/components/schemas/BookingRequest"
+                                                                                                                         }
+                                                                                                          }
+                                                                                 }
+                                                                 },
+                                                 "responses":  {
+                                                                   "201":  {
+                                                                               "description":  "Booking created"
+                                                                           },
+                                                                   "400":  {
+                                                                               "description":  "Request body is invalid"
+                                                                           },
+                                                                   "404":  {
+                                                                               "description":  "Customer or flight does not exist"
+                                                                           },
+                                                                   "409":  {
+                                                                               "description":  "Flight has no remaining seats"
+                                                                           }
+                                                               }
+                                             }
+                                },
+                  "/bookings/{id}":  {
+                                         "delete":  {
+                                                        "tags":  [
+                                                                     "Booking Resource"
+                                                                 ],
+                                                        "summary":  "Cancel a booking",
+                                                        "description":  "Cancels a booking and return its seat to the flight.",
+                                                        "parameters":  [
+                                                                           {
+                                                                               "name":  "id",
+                                                                               "in":  "path",
+                                                                               "required":  true,
+                                                                               "schema":  {
+                                                                                              "format":  "int64",
+                                                                                              "type":  "integer"
+                                                                                          }
+                                                                           }
+                                                                       ],
+                                                        "responses":  {
+                                                                          "204":  {
+                                                                                      "description":  "Booking cancelled"
+                                                                                  },
+                                                                          "404":  {
+                                                                                      "description":  "Booking not found"
+                                                                                  }
+                                                                      }
+                                                    }
+                                     },
+                  "/contacts":  {
+                                    "get":  {
+                                                "tags":  [
+                                                             "Contact Rest Service"
+                                                         ],
+                                                "summary":  "Fetch all Contacts",
+                                                "description":  "Returns a JSON array of all stored Contact objects.",
+                                                "parameters":  [
+                                                                   {
+                                                                       "name":  "firstname",
+                                                                       "in":  "query",
+                                                                       "schema":  {
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                   },
+                                                                   {
+                                                                       "name":  "lastname",
+                                                                       "in":  "query",
+                                                                       "schema":  {
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                   }
+                                                               ],
+                                                "responses":  {
+                                                                  "200":  {
+                                                                              "description":  "OK"
+                                                                          }
+                                                              }
+                                            },
+                                    "post":  {
+                                                 "tags":  [
+                                                              "Contact Rest Service"
+                                                          ],
+                                                 "description":  "Add a new Contact to the database",
+                                                 "requestBody":  {
+                                                                     "content":  {
+                                                                                     "application/json":  {
+                                                                                                              "schema":  {
+                                                                                                                             "$ref":  "#/components/schemas/Contact"
+                                                                                                                         }
+                                                                                                          }
+                                                                                 }
+                                                                 },
+                                                 "responses":  {
+                                                                   "201":  {
+                                                                               "description":  "Contact created successfully."
+                                                                           },
+                                                                   "400":  {
+                                                                               "description":  "Invalid Contact supplied in request body"
+                                                                           },
+                                                                   "409":  {
+                                                                               "description":  "Contact supplied in request body conflicts with an existing Contact"
+                                                                           },
+                                                                   "500":  {
+                                                                               "description":  "An unexpected error occurred whilst processing the request"
+                                                                           }
+                                                               }
+                                             }
+                                },
+                  "/contacts/email/{email}":  {
+                                                  "get":  {
+                                                              "tags":  [
+                                                                           "Contact Rest Service"
+                                                                       ],
+                                                              "summary":  "Fetch a Contact by Email",
+                                                              "description":  "Returns a JSON representation of the Contact object with the provided email.",
+                                                              "parameters":  [
+                                                                                 {
+                                                                                     "name":  "email",
+                                                                                     "in":  "path",
+                                                                                     "description":  "Email of Contact to be fetched",
+                                                                                     "required":  true,
+                                                                                     "schema":  {
+                                                                                                    "pattern":  ".+[%40|@].+",
+                                                                                                    "type":  "string"
+                                                                                                }
+                                                                                 }
+                                                                             ],
+                                                              "responses":  {
+                                                                                "200":  {
+                                                                                            "description":  "Contact found"
+                                                                                        },
+                                                                                "404":  {
+                                                                                            "description":  "Contact with email not found"
+                                                                                        }
+                                                                            }
+                                                          }
+                                              },
+                  "/contacts/{id}":  {
+                                         "get":  {
+                                                     "tags":  [
+                                                                  "Contact Rest Service"
+                                                              ],
+                                                     "summary":  "Fetch a Contact by id",
+                                                     "description":  "Returns a JSON representation of the Contact object with the provided id.",
+                                                     "parameters":  [
+                                                                        {
+                                                                            "name":  "id",
+                                                                            "in":  "path",
+                                                                            "description":  "Id of Contact to be fetched",
+                                                                            "required":  true,
+                                                                            "schema":  {
+                                                                                           "format":  "int64",
+                                                                                           "minimum":  0,
+                                                                                           "type":  "integer"
+                                                                                       }
+                                                                        }
+                                                                    ],
+                                                     "responses":  {
+                                                                       "200":  {
+                                                                                   "description":  "Contact found"
+                                                                               },
+                                                                       "404":  {
+                                                                                   "description":  "Contact with id not found"
+                                                                               }
+                                                                   }
+                                                 },
+                                         "put":  {
+                                                     "tags":  [
+                                                                  "Contact Rest Service"
+                                                              ],
+                                                     "description":  "Update a Contact in the database",
+                                                     "parameters":  [
+                                                                        {
+                                                                            "name":  "id",
+                                                                            "in":  "path",
+                                                                            "description":  "Id of Contact to be updated",
+                                                                            "required":  true,
+                                                                            "schema":  {
+                                                                                           "format":  "int64",
+                                                                                           "minimum":  0,
+                                                                                           "type":  "integer"
+                                                                                       }
+                                                                        }
+                                                                    ],
+                                                     "requestBody":  {
+                                                                         "content":  {
+                                                                                         "application/json":  {
+                                                                                                                  "schema":  {
+                                                                                                                                 "$ref":  "#/components/schemas/Contact"
+                                                                                                                             }
+                                                                                                              }
+                                                                                     }
+                                                                     },
+                                                     "responses":  {
+                                                                       "200":  {
+                                                                                   "description":  "Contact updated successfully"
+                                                                               },
+                                                                       "400":  {
+                                                                                   "description":  "Invalid Contact supplied in request body"
+                                                                               },
+                                                                       "404":  {
+                                                                                   "description":  "Contact with id not found"
+                                                                               },
+                                                                       "409":  {
+                                                                                   "description":  "Contact details supplied in request body conflict with another existing Contact"
+                                                                               },
+                                                                       "500":  {
+                                                                                   "description":  "An unexpected error occurred whilst processing the request"
+                                                                               }
+                                                                   }
+                                                 },
+                                         "delete":  {
+                                                        "tags":  [
+                                                                     "Contact Rest Service"
+                                                                 ],
+                                                        "description":  "Delete a Contact from the database",
+                                                        "parameters":  [
+                                                                           {
+                                                                               "name":  "id",
+                                                                               "in":  "path",
+                                                                               "description":  "Id of Contact to be deleted",
+                                                                               "required":  true,
+                                                                               "schema":  {
+                                                                                              "format":  "int64",
+                                                                                              "minimum":  0,
+                                                                                              "type":  "integer"
+                                                                                          }
+                                                                           }
+                                                                       ],
+                                                        "responses":  {
+                                                                          "204":  {
+                                                                                      "description":  "The contact has been successfully deleted"
+                                                                                  },
+                                                                          "400":  {
+                                                                                      "description":  "Invalid Contact id supplied"
+                                                                                  },
+                                                                          "404":  {
+                                                                                      "description":  "Contact with id not found"
+                                                                                  },
+                                                                          "500":  {
+                                                                                      "description":  "An unexpected error occurred whilst processing the request"
+                                                                                  }
+                                                                      }
+                                                    }
+                                     },
+                  "/customers":  {
+                                     "get":  {
+                                                 "tags":  [
+                                                              "Customer Resource"
+                                                          ],
+                                                 "summary":  "List customers",
+                                                 "description":  "Returns all customers.",
+                                                 "responses":  {
+                                                                   "200":  {
+                                                                               "description":  "Customer list returned",
+                                                                               "content":  {
+                                                                                               "application/json":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "type":  "array",
+                                                                                                                                       "items":  {
+                                                                                                                                                     "$ref":  "#/components/schemas/Customer"
+                                                                                                                                                 }
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                           }
+                                                                           }
+                                                               }
+                                             },
+                                     "post":  {
+                                                  "tags":  [
+                                                               "Customer Resource"
+                                                           ],
+                                                  "summary":  "Create a customer",
+                                                  "description":  "Creates a customer from the supplied JSON representation.",
+                                                  "requestBody":  {
+                                                                      "content":  {
+                                                                                      "application/json":  {
+                                                                                                               "schema":  {
+                                                                                                                              "$ref":  "#/components/schemas/Customer"
+                                                                                                                          }
+                                                                                                           }
+                                                                                  }
+                                                                  },
+                                                  "responses":  {
+                                                                    "201":  {
+                                                                                "description":  "Customer created"
+                                                                            },
+                                                                    "400":  {
+                                                                                "description":  "Customer fields are invalid"
+                                                                            },
+                                                                    "409":  {
+                                                                                "description":  "Email address already exists"
+                                                                            }
+                                                                }
+                                              }
+                                 },
+                  "/customers/{id}":  {
+                                          "delete":  {
+                                                         "tags":  [
+                                                                      "Customer Resource"
+                                                                  ],
+                                                         "summary":  "Delete a customer",
+                                                         "description":  "Deletes a customer and all booking made by that customer.",
+                                                         "parameters":  [
+                                                                            {
+                                                                                "name":  "id",
+                                                                                "in":  "path",
+                                                                                "required":  true,
+                                                                                "schema":  {
+                                                                                               "format":  "int64",
+                                                                                               "type":  "integer"
+                                                                                           }
+                                                                            }
+                                                                        ],
+                                                         "responses":  {
+                                                                           "204":  {
+                                                                                       "description":  "Customer deleted"
+                                                                                   },
+                                                                           "404":  {
+                                                                                       "description":  "Customer not found"
+                                                                                   }
+                                                                       }
+                                                     }
+                                      },
+                  "/flights":  {
+                                   "get":  {
+                                               "tags":  [
+                                                            "Flight Resource"
+                                                        ],
+                                               "summary":  "List flights",
+                                               "description":  "Returns all flight ordered by departure time.",
+                                               "responses":  {
+                                                                 "200":  {
+                                                                             "description":  "Flight list returned",
+                                                                             "content":  {
+                                                                                             "application/json":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "type":  "array",
+                                                                                                                                     "items":  {
+                                                                                                                                                   "$ref":  "#/components/schemas/Flight"
+                                                                                                                                               }
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                         }
+                                                                         }
+                                                             }
+                                           },
+                                   "post":  {
+                                                "tags":  [
+                                                             "Flight Resource"
+                                                         ],
+                                                "summary":  "Create a flight",
+                                                "description":  "Creates a flight using the supplied JSON representation.",
+                                                "requestBody":  {
+                                                                    "content":  {
+                                                                                    "application/json":  {
+                                                                                                             "schema":  {
+                                                                                                                            "$ref":  "#/components/schemas/Flight"
+                                                                                                                        }
+                                                                                                         }
+                                                                                }
+                                                                },
+                                                "responses":  {
+                                                                  "201":  {
+                                                                              "description":  "Flight created"
+                                                                          },
+                                                                  "400":  {
+                                                                              "description":  "Flight fields are invalid"
+                                                                          },
+                                                                  "409":  {
+                                                                              "description":  "Flight number already exists"
+                                                                          }
+                                                              }
+                                            }
+                               },
+                  "/flights/{id}":  {
+                                        "delete":  {
+                                                       "tags":  [
+                                                                    "Flight Resource"
+                                                                ],
+                                                       "summary":  "Delete a flight",
+                                                       "description":  "Deletes a flight and all bookings made for that flight.",
+                                                       "parameters":  [
+                                                                          {
+                                                                              "name":  "id",
+                                                                              "in":  "path",
+                                                                              "required":  true,
+                                                                              "schema":  {
+                                                                                             "format":  "int64",
+                                                                                             "type":  "integer"
+                                                                                         }
+                                                                          }
+                                                                      ],
+                                                       "responses":  {
+                                                                         "204":  {
+                                                                                     "description":  "Flight deleted"
+                                                                                 },
+                                                                         "404":  {
+                                                                                     "description":  "Flight not found"
+                                                                                 }
+                                                                     }
+                                                   }
+                                    },
+                  "/guest-bookings":  {
+                                          "post":  {
+                                                       "tags":  [
+                                                                    "Guest Booking Rest Service"
+                                                                ],
+                                                       "summary":  "Create a guest booking",
+                                                       "description":  "Creates a customer and flight booking atomically.",
+                                                       "requestBody":  {
+                                                                           "content":  {
+                                                                                           "application/json":  {
+                                                                                                                    "schema":  {
+                                                                                                                                   "$ref":  "#/components/schemas/GuestBooking"
+                                                                                                                               }
+                                                                                                                }
+                                                                                       }
+                                                                       },
+                                                       "responses":  {
+                                                                         "201":  {
+                                                                                     "description":  "Customer and booking created"
+                                                                                 },
+                                                                         "400":  {
+                                                                                     "description":  "Customer or booking fields are invalid"
+                                                                                 },
+                                                                         "404":  {
+                                                                                     "description":  "Flight not found"
+                                                                                 },
+                                                                         "409":  {
+                                                                                     "description":  "Flight has no remaining seats"
+                                                                                 },
+                                                                         "500":  {
+                                                                                     "description":  "Transaction could not be completed"
+                                                                                 }
+                                                                     }
+                                                   }
+                                      },
+                  "/travel-agent/bookings":  {
+                                                 "get":  {
+                                                             "tags":  [
+                                                                          "Travel Agent Resource"
+                                                                      ],
+                                                             "summary":  "List travel bookings for a customer",
+                                                             "description":  "Returns this customer\u0027s saved aggregate bookings.",
+                                                             "parameters":  [
+                                                                                {
+                                                                                    "name":  "customerId",
+                                                                                    "in":  "query",
+                                                                                    "schema":  {
+                                                                                                   "format":  "int64",
+                                                                                                   "type":  "integer"
+                                                                                               }
+                                                                                }
+                                                                            ],
+                                                             "responses":  {
+                                                                               "200":  {
+                                                                                           "description":  "Travel bookings returned",
+                                                                                           "content":  {
+                                                                                                           "application/json":  {
+                                                                                                                                    "schema":  {
+                                                                                                                                                   "type":  "array",
+                                                                                                                                                   "items":  {
+                                                                                                                                                                 "$ref":  "#/components/schemas/TravelAgentBooking"
+                                                                                                                                                             }
+                                                                                                                                               }
+                                                                                                                                }
+                                                                                                       }
+                                                                                       },
+                                                                               "400":  {
+                                                                                           "description":  "customerId query parameter is missing"
+                                                                                       }
+                                                                           }
+                                                         },
+                                                 "post":  {
+                                                              "tags":  [
+                                                                           "Travel Agent Resource"
+                                                                       ],
+                                                              "summary":  "Create an all-in-one travel booking",
+                                                              "description":  "Books a hotel, taxi and flight; cancels successful earlier legs if a later leg fails.",
+                                                              "requestBody":  {
+                                                                                  "content":  {
+                                                                                                  "application/json":  {
+                                                                                                                           "schema":  {
+                                                                                                                                          "$ref":  "#/components/schemas/TravelAgentBookingRequest"
+                                                                                                                                      }
+                                                                                                                       }
+                                                                                              }
+                                                                              },
+                                                              "responses":  {
+                                                                                "201":  {
+                                                                                            "description":  "All three bookings created"
+                                                                                        },
+                                                                                "400":  {
+                                                                                            "description":  "One or more supplied IDs are missing"
+                                                                                        },
+                                                                                "404":  {
+                                                                                            "description":  "Local customer or flight does not exist"
+                                                                                        },
+                                                                                "409":  {
+                                                                                            "description":  "Flight has no remaining seats"
+                                                                                        },
+                                                                                "502":  {
+                                                                                            "description":  "A remote Hotel or Taxi service failed"
+                                                                                        }
+                                                                            }
+                                                          }
+                                             },
+                  "/travel-agent/bookings/{id}":  {
+                                                      "delete":  {
+                                                                     "tags":  [
+                                                                                  "Travel Agent Resource"
+                                                                              ],
+                                                                     "summary":  "Cancel an all-in-one travel booking",
+                                                                     "description":  "Cancels the Taxi, Hotel and Flight legs and removes the aggregate booking.",
+                                                                     "parameters":  [
+                                                                                        {
+                                                                                            "name":  "id",
+                                                                                            "in":  "path",
+                                                                                            "required":  true,
+                                                                                            "schema":  {
+                                                                                                           "format":  "int64",
+                                                                                                           "type":  "integer"
+                                                                                                       }
+                                                                                        }
+                                                                                    ],
+                                                                     "responses":  {
+                                                                                       "204":  {
+                                                                                                   "description":  "All booking legs cancelled"
+                                                                                               },
+                                                                                       "404":  {
+                                                                                                   "description":  "Travel booking not found"
+                                                                                               },
+                                                                                       "502":  {
+                                                                                                   "description":  "A remote cancellation failed; the aggregate record is retained for retry"
+                                                                                               }
+                                                                                   }
+                                                                 }
+                                                  }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "Booking":  {
+                                                       "required":  [
+                                                                        "customer",
+                                                                        "flight",
+                                                                        "createdAt"
+                                                                    ],
+                                                       "type":  "object",
+                                                       "properties":  {
+                                                                          "id":  {
+                                                                                     "format":  "int64",
+                                                                                     "type":  "integer"
+                                                                                 },
+                                                                          "customer":  {
+                                                                                           "allOf":  [
+                                                                                                         {
+                                                                                                             "$ref":  "#/components/schemas/Customer"
+                                                                                                         },
+                                                                                                         {
+                                                                                                             "nullable":  false
+                                                                                                         }
+                                                                                                     ]
+                                                                                       },
+                                                                          "flight":  {
+                                                                                         "allOf":  [
+                                                                                                       {
+                                                                                                           "$ref":  "#/components/schemas/Flight"
+                                                                                                       },
+                                                                                                       {
+                                                                                                           "nullable":  false
+                                                                                                       }
+                                                                                                   ]
+                                                                                     },
+                                                                          "createdAt":  {
+                                                                                            "format":  "date-time",
+                                                                                            "type":  "string",
+                                                                                            "nullable":  false
+                                                                                        }
+                                                                      }
+                                                   },
+                                       "BookingRequest":  {
+                                                              "required":  [
+                                                                               "customerId",
+                                                                               "flightId"
+                                                                           ],
+                                                              "type":  "object",
+                                                              "properties":  {
+                                                                                 "customerId":  {
+                                                                                                    "format":  "int64",
+                                                                                                    "type":  "integer",
+                                                                                                    "nullable":  false
+                                                                                                },
+                                                                                 "flightId":  {
+                                                                                                  "format":  "int64",
+                                                                                                  "type":  "integer",
+                                                                                                  "nullable":  false
+                                                                                              }
+                                                                             }
+                                                          },
+                                       "Contact":  {
+                                                       "required":  [
+                                                                        "firstName",
+                                                                        "lastName",
+                                                                        "email",
+                                                                        "phoneNumber",
+                                                                        "birthDate"
+                                                                    ],
+                                                       "type":  "object",
+                                                       "properties":  {
+                                                                          "id":  {
+                                                                                     "format":  "int64",
+                                                                                     "type":  "integer"
+                                                                                 },
+                                                                          "firstName":  {
+                                                                                            "maxLength":  25,
+                                                                                            "minLength":  1,
+                                                                                            "type":  "string",
+                                                                                            "nullable":  false
+                                                                                        },
+                                                                          "lastName":  {
+                                                                                           "maxLength":  25,
+                                                                                           "minLength":  1,
+                                                                                           "type":  "string",
+                                                                                           "nullable":  false
+                                                                                       },
+                                                                          "email":  {
+                                                                                        "minLength":  1,
+                                                                                        "type":  "string",
+                                                                                        "nullable":  false
+                                                                                    },
+                                                                          "phoneNumber":  {
+                                                                                              "type":  "string",
+                                                                                              "nullable":  false
+                                                                                          },
+                                                                          "birthDate":  {
+                                                                                            "format":  "date",
+                                                                                            "type":  "string",
+                                                                                            "nullable":  false
+                                                                                        },
+                                                                          "state":  {
+                                                                                        "type":  "string"
+                                                                                    }
+                                                                      }
+                                                   },
+                                       "Customer":  {
+                                                        "required":  [
+                                                                         "firstName",
+                                                                         "lastName",
+                                                                         "email"
+                                                                     ],
+                                                        "type":  "object",
+                                                        "properties":  {
+                                                                           "id":  {
+                                                                                      "format":  "int64",
+                                                                                      "type":  "integer"
+                                                                                  },
+                                                                           "firstName":  {
+                                                                                             "maxLength":  50,
+                                                                                             "pattern":  "\\S",
+                                                                                             "type":  "string",
+                                                                                             "nullable":  false
+                                                                                         },
+                                                                           "lastName":  {
+                                                                                            "maxLength":  50,
+                                                                                            "pattern":  "\\S",
+                                                                                            "type":  "string",
+                                                                                            "nullable":  false
+                                                                                        },
+                                                                           "email":  {
+                                                                                         "maxLength":  120,
+                                                                                         "pattern":  "\\S",
+                                                                                         "type":  "string",
+                                                                                         "nullable":  false
+                                                                                     }
+                                                                       }
+                                                    },
+                                       "Flight":  {
+                                                      "required":  [
+                                                                       "flightNumber",
+                                                                       "origin",
+                                                                       "destination",
+                                                                       "arrivalTime",
+                                                                       "departureTime",
+                                                                       "price",
+                                                                       "seatsAvailable"
+                                                                   ],
+                                                      "type":  "object",
+                                                      "properties":  {
+                                                                         "id":  {
+                                                                                    "format":  "int64",
+                                                                                    "type":  "integer"
+                                                                                },
+                                                                         "flightNumber":  {
+                                                                                              "maxLength":  12,
+                                                                                              "pattern":  "\\S",
+                                                                                              "type":  "string",
+                                                                                              "nullable":  false
+                                                                                          },
+                                                                         "origin":  {
+                                                                                        "maxLength":  80,
+                                                                                        "pattern":  "\\S",
+                                                                                        "type":  "string",
+                                                                                        "nullable":  false
+                                                                                    },
+                                                                         "destination":  {
+                                                                                             "maxLength":  80,
+                                                                                             "pattern":  "\\S",
+                                                                                             "type":  "string",
+                                                                                             "nullable":  false
+                                                                                         },
+                                                                         "arrivalTime":  {
+                                                                                             "format":  "date-time",
+                                                                                             "type":  "string",
+                                                                                             "nullable":  false
+                                                                                         },
+                                                                         "departureTime":  {
+                                                                                               "format":  "date-time",
+                                                                                               "type":  "string",
+                                                                                               "nullable":  false
+                                                                                           },
+                                                                         "price":  {
+                                                                                       "minimum":  0,
+                                                                                       "pattern":  "^\\d{1,8}([.]\\d{1,2})?$",
+                                                                                       "type":  "number",
+                                                                                       "nullable":  false
+                                                                                   },
+                                                                         "seatsAvailable":  {
+                                                                                                "format":  "int32",
+                                                                                                "minimum":  0,
+                                                                                                "type":  "integer",
+                                                                                                "nullable":  false
+                                                                                            }
+                                                                     }
+                                                  },
+                                       "GuestBooking":  {
+                                                            "type":  "object",
+                                                            "properties":  {
+                                                                               "customer":  {
+                                                                                                "$ref":  "#/components/schemas/Customer"
+                                                                                            },
+                                                                               "booking":  {
+                                                                                               "$ref":  "#/components/schemas/Booking"
+                                                                                           }
+                                                                           }
+                                                        },
+                                       "TravelAgentBooking":  {
+                                                                  "required":  [
+                                                                                   "customer",
+                                                                                   "flightBooking",
+                                                                                   "hotelBookingId",
+                                                                                   "taxiBookingId",
+                                                                                   "createdAt"
+                                                                               ],
+                                                                  "type":  "object",
+                                                                  "properties":  {
+                                                                                     "id":  {
+                                                                                                "format":  "int64",
+                                                                                                "type":  "integer"
+                                                                                            },
+                                                                                     "customer":  {
+                                                                                                      "allOf":  [
+                                                                                                                    {
+                                                                                                                        "$ref":  "#/components/schemas/Customer"
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "nullable":  false
+                                                                                                                    }
+                                                                                                                ]
+                                                                                                  },
+                                                                                     "flightBooking":  {
+                                                                                                           "allOf":  [
+                                                                                                                         {
+                                                                                                                             "$ref":  "#/components/schemas/Booking"
+                                                                                                                         },
+                                                                                                                         {
+                                                                                                                             "nullable":  false
+                                                                                                                         }
+                                                                                                                     ]
+                                                                                                       },
+                                                                                     "hotelBookingId":  {
+                                                                                                            "format":  "int64",
+                                                                                                            "type":  "integer",
+                                                                                                            "nullable":  false
+                                                                                                        },
+                                                                                     "taxiBookingId":  {
+                                                                                                           "format":  "int64",
+                                                                                                           "type":  "integer",
+                                                                                                           "nullable":  false
+                                                                                                       },
+                                                                                     "createdAt":  {
+                                                                                                       "format":  "date-time",
+                                                                                                       "type":  "string",
+                                                                                                       "nullable":  false
+                                                                                                   }
+                                                                                 }
+                                                              },
+                                       "TravelAgentBookingRequest":  {
+                                                                         "required":  [
+                                                                                          "customerId",
+                                                                                          "flightId",
+                                                                                          "hotelId",
+                                                                                          "taxiId"
+                                                                                      ],
+                                                                         "type":  "object",
+                                                                         "properties":  {
+                                                                                            "customerId":  {
+                                                                                                               "format":  "int64",
+                                                                                                               "type":  "integer",
+                                                                                                               "nullable":  false
+                                                                                                           },
+                                                                                            "flightId":  {
+                                                                                                             "format":  "int64",
+                                                                                                             "type":  "integer",
+                                                                                                             "nullable":  false
+                                                                                                         },
+                                                                                            "hotelId":  {
+                                                                                                            "format":  "int64",
+                                                                                                            "type":  "integer",
+                                                                                                            "nullable":  false
+                                                                                                        },
+                                                                                            "taxiId":  {
+                                                                                                           "format":  "int64",
+                                                                                                           "type":  "integer",
+                                                                                                           "nullable":  false
+                                                                                                       }
+                                                                                        }
+                                                                     }
+                                   }
+                   }
+}
